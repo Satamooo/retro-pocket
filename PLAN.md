@@ -1,3 +1,8 @@
+# Repo slimmed to Snake only (13 Dec 2026)
+
+pacman/, battle-city/, mario/ and their QRs removed from the repo on request;
+the game folders live on in ../retro-pocket-archive/ and can be moved back any time.
+
 # Battle City → Retro Pocket port (13 Dec 2026)
 
 Follows skills/retro-pocket/SKILL.md. Source: games/battle-city (9 js modules, 624x624 canvas).
