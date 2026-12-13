@@ -232,7 +232,7 @@
     badge("Saving for offline…");
     // ?v= keeps in sync with sw.js VERSION: a changed URL bypasses the phone's
     // HTTP cache, so new builds propagate instead of sticking on the old sw.
-    navigator.serviceWorker.register("sw.js?v=mario-v5").then(function () {
+    navigator.serviceWorker.register("sw.js?v=mario-v6").then(function () {
       return navigator.serviceWorker.ready;
     }).then(function () {
       badge(standalone ? "✓ Saved — plays offline" : "✓ Saved · Share → Add to Home Screen", true);
