@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Battle City</title>
+<meta name="theme-color" content="#d9d5cb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Battle City">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="console">
+  <section class="bezel">
+    <div class="bezel-top"><span class="led" id="led"></span><span>RETRO POCKET</span></div>
+    <div class="screen" id="screen">
+      <canvas id="game"></canvas>
+      <div id="overlay" class="hidden">
+        <h1 id="oTitle">BATTLE CITY</h1>
+        <p id="oText"></p>
+        <p id="oHint" class="blink"></p>
+        <p id="oBadge" class="badge"></p>
+      </div>
+      <div id="levelFlash" class="hidden"></div>
+    </div>
+  </section>
+
+  <section class="controls">
+    <div class="dpad" id="dpad" aria-label="Direction pad">
+      <div class="arm v"></div><div class="arm h"></div>
+      <i class="ar up"></i><i class="ar down"></i><i class="ar left"></i><i class="ar right"></i>
+      <div class="hub"></div>
+    </div>
+
+    <div class="ab">
+      <div class="key b"><button class="round" data-btn="b" aria-label="B"></button><span>B</span></div>
+      <div class="key a"><button class="round" data-btn="a" aria-label="A"></button><span>A</span></div>
+    </div>
+
+    <div class="menu">
+      <div class="key"><button class="pill" data-btn="select" aria-label="Select"></button><span>SELECT</span></div>
+      <div class="key"><button class="pill" data-btn="start" aria-label="Start"></button><span>START</span></div>
+    </div>
+  </section>
+</main>
+
+<script src="data.js"></script>
+<script src="atlas_manifest.js"></script>
+<script src="sheet.js"></script>
+<script src="audio.js"></script>
+<script src="sprites.js"></script>
+<script src="render.js"></script>
+<script src="game.js"></script>
+<script src="pad.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

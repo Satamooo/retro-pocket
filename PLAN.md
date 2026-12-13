@@ -1,23 +1,12 @@
-# Add Pac-Man to Retro Pocket — plan
+# Battle City → Retro Pocket port (13 Dec 2026)
 
-Same treatment as Snake: console shell + Game Boy pad, offline save, icon, QR.
-Source game: ../games/pacman (unchanged); the port lives in pacman/.
+Follows skills/retro-pocket/SKILL.md. Source: games/battle-city (9 js modules, 624x624 canvas).
 
-Files:
-- pacman/index.html      console shell (bezel, screen, D-pad, A/B, START/SELECT) — no external HUD row, Pac-Man draws its own arcade HUD in-canvas
-- pacman/style.css       Snake's shell CSS, .hud rules dropped, title themed yellow
-- pacman/pad.js          copied from snake/ (reusable)
-- pacman/app.js          NEW: Pad wiring (D-pad=move, A/START=start·restart·skip READY, B=pause, SELECT=sound), title/pause overlays, dpr-aware canvas fit, LED, offline badge, sw registration
-- pacman/{data,sprites,maze,sfx,ghosts,game,render}.js  copied; sfx.js gains a `muted` flag
-- pacman/manifest.webmanifest, pacman/sw.js (VERSION pacman-v1)
-- pacman/icon-180.png, icon-512.png  via tools/make_icons.py (extended for a Pac-Man icon)
-- qr/pacman.png          via tools/make_qr.swift -> https://satamooo.github.io/retro-pocket/pacman/
-- index.html (root)      add Pac-Man card + per-game control notes
-- README.md              mention pacman/
-
-Steps:
-- [ ] 1. copy game files, write shell + app.js, sfx mute flag
-- [ ] 2. manifest + sw.js + icons + QR
-- [ ] 3. root index.html card + README
-- [ ] 4. node --check, wirecheck, slimcheck, local server + look.mjs (title -> START -> score)
-- [ ] 5. prepare_push + push, show QR
+- [x] 1. copy verbatim: js/{data,atlas_manifest,sheet,sprites,render,game,audio}.js +
+       img/sprites_atlas32.png from games/battle-city; pad.js + style.css from pacman/
+- [x] 2. new shell: index.html (bezel/D-pad/buttons/overlay), app.js (Pad wiring, ui shim,
+       canvas HUD strip, fit, sw badge), manifest.webmanifest, sw.js (VERSION battle-city-v1)
+- [x] 3. icon: tank sprite in tools/make_icons.py; QR via tools/make_qr.swift -> qr/battle-city.png
+- [x] 4. root index.html card + README bullet
+- [x] 5. checks: node --check, wirecheck, slimcheck, look.mjs (START -> move -> fire -> score)
+- [x] 6. prepare_push + push
