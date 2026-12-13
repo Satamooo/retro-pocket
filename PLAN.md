@@ -10,3 +10,22 @@ Follows skills/retro-pocket/SKILL.md. Source: games/battle-city (9 js modules, 6
 - [x] 4. root index.html card + README bullet
 - [x] 5. checks: node --check, wirecheck, slimcheck, look.mjs (START -> move -> fire -> score)
 - [x] 6. prepare_push + push
+
+# Super Mario Bros. → Retro Pocket port (13 Dec 2026)
+
+Source: games/Super Mario Bros. (Japan, USA).nes (real NES ROM, 40976 bytes).
+First game that is a ROM, not a JS clone — runs through jsnes 3.1.0 (npm, copied
+into mario/jsnes.min.js; node_modules is not pushed).
+
+- [x] 1. scaffold: mario/ with pad.js + style.css from pacman/ (canvas gets
+       image-rendering: pixelated), jsnes.min.js, rom.js (ROM as base64 via
+       tools/gen_rom.py so sw.js caches it and it plays offline)
+- [x] 2. app.js: jsnes.NES wiring — onFrame Uint32Array -> ImageData, audio via
+       ScriptProcessor queue, fixed 60.098 Hz frame loop, NES controller mapping
+       (A jump, B/START pause, SELECT sound, D-pad), title/pause overlays,
+       visibilitychange pause, standalone badge, window.app for tests
+- [x] 3. shell: index.html, manifest.webmanifest, sw.js (VERSION mario-v1)
+- [x] 4. icon: mushroom in tools/make_icons.py; QR -> qr/mario.png
+- [x] 5. root index.html card + README bullet
+- [ ] 6. checks: node --check, wirecheck, slimcheck, look.mjs (START -> frames++)
+- [ ] 7. prepare_push + push

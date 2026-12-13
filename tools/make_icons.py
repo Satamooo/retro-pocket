@@ -69,6 +69,27 @@ GAMES = {
         ],
         "col": {".": BG, "B": (248, 232, 0), "T": (24, 24, 24)},
     },
+    "mario": {
+        "art": [
+            "................",
+            "................",
+            ".....RRRRRR.....",
+            "...RRWWRRWWRR...",
+            "..RRWWWWRRWWWWRR",
+            ".RRRWWWWWWWWRRR.",
+            ".RRRRRRRRRRRRRR.",
+            ".RRRRRRRRRRRRRR.",
+            "..WWWWWWWWWWWW..",
+            "..WWEWWWWWWEWW..",
+            "..WWWWWWWWWWWW..",
+            "...WWWWWWWWWW...",
+            "................",
+            "................",
+            "................",
+            "................",
+        ],
+        "col": {".": BG, "R": (239, 68, 68), "W": (255, 255, 255), "E": (23, 23, 23)},
+    },
 }
 
 def png(path, size, scale, art, col):
