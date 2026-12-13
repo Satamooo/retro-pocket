@@ -132,15 +132,22 @@
     nes.buttonUp(1, C.BUTTON_A);
     nes.buttonUp(1, C.BUTTON_B);
   }
-  function tapStart() { // the ROM's title screen needs a real START press
-    nes.buttonDown(1, C.BUTTON_START);
-    setTimeout(function () { nes.buttonUp(1, C.BUTTON_START); }, 250);
+  function tap(btn) { // a real, brief press the ROM will notice
+    nes.buttonDown(1, btn);
+    setTimeout(function () { nes.buttonUp(1, btn); }, 250);
   }
+
+  // The ROM's title screen shows a "1 PLAYER / 2 PLAYER" menu after START.
+  // For a moment after we begin, START/A presses go to the ROM (to pick 1P)
+  // instead of pausing — otherwise the game sits in that menu forever.
+  var menuUntil = 0;
+  function inRomMenu() { return Date.now() < menuUntil; }
 
   function beginGame() {
     appMode = "play"; window.app.mode = "play";
     hideOverlay();
-    tapStart();
+    tap(C.BUTTON_START);
+    menuUntil = Date.now() + 3000;
   }
   function pause() {
     if (appMode !== "play") return;
@@ -154,13 +161,31 @@
     hideOverlay();
   }
 
+  // The ROM's title/menu screen has a big brown logo box in the middle of the
+  // screen; gameplay never puts brown there (sky, clouds, bricks are lower).
+  // Any brown sample in that band means the ROM is sitting on its menu.
+  var MENU_PTS = [60 * 256 + 128, 142 * 256 + 128, 100 * 256 + 92, 100 * 256 + 215];
+  function romOnMenu() {
+    for (var i = 0; i < MENU_PTS.length; i++) {
+      var v = img32[MENU_PTS[i]];
+      var r = v & 255, g = (v >> 8) & 255, b = (v >> 16) & 255;
+      if (r > 140 && g > 60 && g < 170 && b < 100) return true;
+    }
+    return false;
+  }
+
   Pad.on("any", ensureAudio);
   Pad.on("dir", function (d) { setDir(d); });
-  Pad.on("down:a", function () { if (appMode === "play") nes.buttonDown(1, C.BUTTON_A); });
+  Pad.on("down:a", function () {
+    if (appMode !== "play") return;
+    if (romOnMenu()) tap(C.BUTTON_A); // confirm the menu instead of jumping
+    else nes.buttonDown(1, C.BUTTON_A);
+  });
   Pad.on("up:a", function () { nes.buttonUp(1, C.BUTTON_A); });
   Pad.on("down:start", function () {
-    if (appMode === "title") beginGame();
-    else if (appMode === "play") pause();
+    if (appMode === "title") { beginGame(); return; }
+    if (appMode === "play" && (inRomMenu() || romOnMenu())) { tap(C.BUTTON_START); return; }
+    if (appMode === "play") pause();
     else resume();
   });
   Pad.on("down:b", function () {
@@ -172,6 +197,12 @@
     if (!soundOn) aqueue.length = 0;
     try { localStorage.setItem("mario-sound", soundOn ? "on" : "off"); } catch (e) { /* ok */ }
     showFlash(soundOn ? "SOUND ON" : "SOUND OFF");
+  });
+
+  // Tapping the screen also starts / resumes — easier than hunting for START.
+  overlay.addEventListener("click", function () {
+    if (appMode === "title") beginGame();
+    else if (appMode === "pause") resume();
   });
 
   // Leaving the app pauses the game.
