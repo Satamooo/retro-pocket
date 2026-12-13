@@ -1,37 +1,64 @@
-"""Draw the Snake app icon (16x16 pixel art) as PNGs. Standard library only.
+"""Draw the Retro Pocket app icons (16x16 pixel art) as PNGs. Standard library only.
 Run: python3 tools/make_icons.py"""
 import struct, zlib, pathlib
 
-ART = [
-    "................",
-    "................",
-    "..GGGGGGGGGGG...",
-    "..GGGGGGGGGGG...",
-    "..GG............",
-    "..GG............",
-    "..GGGGGGGGGGG...",
-    "..GGGGGGGGGGG...",
-    "...........GG...",
-    "...........GG...",
-    "..L........GG...",
-    ".RRR...HHHHGG...",
-    ".RRR...HEHHGG...",
-    "..R.............",
-    "................",
-    "................",
-]
-COL = {".": (15, 23, 42), "G": (74, 222, 128), "H": (134, 239, 172),
-       "E": (20, 83, 45), "R": (248, 113, 113), "L": (34, 197, 94)}
+BG = (15, 23, 42)
 
-def png(path, size, scale):
+GAMES = {
+    "snake": {
+        "art": [
+            "................",
+            "................",
+            "..GGGGGGGGGGG...",
+            "..GGGGGGGGGGG...",
+            "..GG............",
+            "..GG............",
+            "..GGGGGGGGGGG...",
+            "..GGGGGGGGGGG...",
+            "...........GG...",
+            "...........GG...",
+            "..L........GG...",
+            ".RRR...HHHHGG...",
+            ".RRR...HEHHGG...",
+            "..R.............",
+            "................",
+            "................",
+        ],
+        "col": {".": BG, "G": (74, 222, 128), "H": (134, 239, 172),
+                "E": (20, 83, 45), "R": (248, 113, 113), "L": (34, 197, 94)},
+    },
+    "pacman": {
+        "art": [
+            "................",
+            ".....YYYYYY.....",
+            "...YYYYYYYYYY...",
+            "..YYYYYYYYYYYY..",
+            "..YYYYYYEEYYYY..",
+            ".YYYYYYYYYY.....",
+            "YYYYYYYYY.......",
+            "YYYYYYYY........",
+            "YYYYYYYY........",
+            "YYYYYYYYY.......",
+            "YYYYYYYYYYY.....",
+            ".YYYYYYYYYYY....",
+            "..YYYYYYYYYYYY..",
+            "...YYYYYYYYYY...",
+            ".....YYYYYY.....",
+            "................",
+        ],
+        "col": {".": BG, "Y": (255, 255, 33), "E": BG},
+    },
+}
+
+def png(path, size, scale, art, col):
     off = (size - 16 * scale) // 2
     rows = []
     for y in range(size):
         row = bytearray()
         for x in range(size):
             gx, gy = (x - off) // scale, (y - off) // scale
-            ch = ART[gy][gx] if 0 <= gx < 16 and 0 <= gy < 16 else "."
-            row += bytes(COL[ch])
+            ch = art[gy][gx] if 0 <= gx < 16 and 0 <= gy < 16 else "."
+            row += bytes(col[ch])
         rows.append(b"\x00" + bytes(row))
     def chunk(t, d):
         return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
@@ -39,8 +66,10 @@ def png(path, size, scale):
             + chunk(b"IDAT", zlib.compress(b"".join(rows), 9)) + chunk(b"IEND", b""))
     pathlib.Path(path).write_bytes(data)
 
-assert all(len(r) == 16 for r in ART) and len(ART) == 16
-root = pathlib.Path(__file__).resolve().parent.parent / "snake"
-png(root / "icon-180.png", 180, 11)
-png(root / "icon-512.png", 512, 32)
+root = pathlib.Path(__file__).resolve().parent.parent
+for name, g in GAMES.items():
+    art = g["art"]
+    assert all(len(r) == 16 for r in art) and len(art) == 16
+    png(root / name / "icon-180.png", 180, 11, art, g["col"])
+    png(root / name / "icon-512.png", 512, 32, art, g["col"])
 print("icons written")
