@@ -1,0 +1,12 @@
+# Retro Pocket
+
+Scan a QR code, save the game to your phone, play offline. No app store, no emulators.
+
+- `snake/` — Snake with levels and obstacles, Game Boy style controls, works offline (service worker + Home Screen).
+- `qr/` — QR codes that open each game.
+- `tools/make_icons.py` — draws the app icons (Python, standard library only).
+- `tools/make_qr.swift` — makes QR codes with macOS Core Image: `swift tools/make_qr.swift <url> qr/<game>.png`
+
+Live: https://lubos374.github.io/retro-pocket/
+
+When a game file changes, bump `VERSION` in that game's `sw.js` so phones pick up the new copy.

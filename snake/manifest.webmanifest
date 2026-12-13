@@ -1,0 +1,14 @@
+{
+  "name": "Snake — Retro Pocket",
+  "short_name": "Snake",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#d9d5cb",
+  "theme_color": "#d9d5cb",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
