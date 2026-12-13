@@ -30,7 +30,12 @@
   var actx = null, anode = null, aqueue = [], audioBroken = false;
   function ensureAudio() {
     if (audioBroken) return;
-    if (actx) { if (actx.state === "suspended") actx.resume(); return; }
+    if (actx) {
+      // iOS parks the context in "suspended" or "interrupted" (ringer/call);
+      // both need a resume inside a user gesture.
+      if (actx.state === "suspended" || actx.state === "interrupted") actx.resume();
+      return;
+    }
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) { audioBroken = true; return; }
     try {
@@ -73,7 +78,8 @@
     nes: nes,
     mode: "title",
     frames: 0,
-    get sound() { return soundOn; }
+    get sound() { return soundOn; },
+    get audio() { return { state: actx ? actx.state : "none", queued: aqueue.length, broken: audioBroken, on: soundOn }; }
   };
 
   /* ---------- overlays ---------- */
@@ -193,10 +199,13 @@
     if (appMode === "play") pause();
     else resume();
   });
+  // B is the NES fire/run button: fireballs with the flower, sprint on foot.
+  // Pausing lives on START so B stays free for shooting.
   Pad.on("down:b", function () {
     if (appMode === "pause") resume();
-    else if (appMode === "play") pause();
+    else if (appMode === "play") nes.buttonDown(1, C.BUTTON_B);
   });
+  Pad.on("up:b", function () { nes.buttonUp(1, C.BUTTON_B); });
   Pad.on("down:select", function () {
     soundOn = !soundOn;
     if (!soundOn) aqueue.length = 0;
@@ -206,6 +215,7 @@
 
   // Tapping the screen also starts / resumes — easier than hunting for START.
   overlay.addEventListener("click", function () {
+    ensureAudio(); // a tap on the screen is a user gesture too: unlock sound
     if (appMode === "title") beginGame();
     else if (appMode === "pause") resume();
   });
@@ -222,7 +232,7 @@
     badge("Saving for offline…");
     // ?v= keeps in sync with sw.js VERSION: a changed URL bypasses the phone's
     // HTTP cache, so new builds propagate instead of sticking on the old sw.
-    navigator.serviceWorker.register("sw.js?v=mario-v4").then(function () {
+    navigator.serviceWorker.register("sw.js?v=mario-v5").then(function () {
       return navigator.serviceWorker.ready;
     }).then(function () {
       badge(standalone ? "✓ Saved — plays offline" : "✓ Saved · Share → Add to Home Screen", true);
@@ -234,6 +244,6 @@
   /* ---------- start: draw the NES title screen behind the overlay ---------- */
   nes.frame();
   fit();
-  showOverlay("SUPER MARIO BROS.", "D-pad move · A jump<br>B pause · START start · SELECT sound", "Press START");
+  showOverlay("SUPER MARIO BROS.", "D-pad move · A jump · B fire<br>START start/pause · SELECT sound", "Press START");
   requestAnimationFrame(loop);
 })();
