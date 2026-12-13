@@ -4,6 +4,15 @@
 (function () {
   "use strict";
 
+  // Show any uncaught error on the overlay, so a device that chokes tells us why.
+  window.onerror = function (msg, src, line) {
+    try {
+      var hint = document.getElementById("oHint"), ov = document.getElementById("overlay");
+      if (hint) hint.textContent = "\u26a0 " + String(msg).slice(0, 90) + (line ? " (line " + line + ")" : "");
+      if (ov) ov.classList.remove("hidden");
+    } catch (e) {}
+  };
+
   function $(id) { return document.getElementById(id); }
   var canvas = $("game"), screenEl = $("screen");
   var overlay = $("overlay"), oTitle = $("oTitle"), oText = $("oText"), oHint = $("oHint"), oBadge = $("oBadge");
@@ -18,21 +27,27 @@
   try { soundOn = localStorage.getItem("mario-sound") !== "off"; } catch (e) { /* private mode */ }
 
   /* ---------- audio: NES samples -> ScriptProcessor queue ---------- */
-  var actx = null, anode = null, aqueue = [];
+  var actx = null, anode = null, aqueue = [], audioBroken = false;
   function ensureAudio() {
+    if (audioBroken) return;
     if (actx) { if (actx.state === "suspended") actx.resume(); return; }
     var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    actx = new AC();
-    anode = actx.createScriptProcessor(2048, 0, 2);
-    anode.onaudioprocess = function (e) {
-      var L = e.outputBuffer.getChannelData(0), R = e.outputBuffer.getChannelData(1);
-      for (var i = 0; i < L.length; i++) {
-        if (soundOn && aqueue.length >= 2) { L[i] = aqueue.shift(); R[i] = aqueue.shift(); }
-        else { L[i] = 0; R[i] = 0; }
-      }
-    };
-    anode.connect(actx.destination);
+    if (!AC) { audioBroken = true; return; }
+    try {
+      actx = new AC();
+      anode = actx.createScriptProcessor(2048, 0, 2);
+      anode.onaudioprocess = function (e) {
+        var L = e.outputBuffer.getChannelData(0), R = e.outputBuffer.getChannelData(1);
+        for (var i = 0; i < L.length; i++) {
+          if (soundOn && aqueue.length >= 2) { L[i] = aqueue.shift(); R[i] = aqueue.shift(); }
+          else { L[i] = 0; R[i] = 0; }
+        }
+      };
+      anode.connect(actx.destination);
+    } catch (e) {
+      audioBroken = true; actx = null; anode = null;
+      if (window.console) console.warn("audio unavailable — playing silent:", e);
+    }
   }
 
   /* ---------- emulator ---------- */

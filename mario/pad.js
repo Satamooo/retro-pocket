@@ -8,7 +8,7 @@ window.Pad = (function () {
 
   var handlers = {};
   function on(name, fn) { (handlers[name] = handlers[name] || []).push(fn); }
-  function emit(name, arg) { (handlers[name] || []).forEach(function (fn) { fn(arg); }); }
+  function emit(name, arg) { (handlers[name] || []).forEach(function (fn) { try { fn(arg); } catch (e) { if (window.console) console.error("Pad handler error [" + name + "]:", e); } }); }
 
   // Tiny tap feedback: vibrate on Android; on iPhone (iOS 18+) tapping a
   // switch-style checkbox label gives a light haptic tick.
@@ -38,7 +38,8 @@ window.Pad = (function () {
       if (d === cur) return;
       if (cur) el.classList.remove("p-" + cur);
       cur = d;
-      if (d) { el.classList.add("p-" + d); tick(); emit("dir", d); }
+      if (d) { el.classList.add("p-" + d); tick(); }
+      emit("dir", d);
     }
     el.addEventListener("pointerdown", function (e) {
       e.preventDefault();
@@ -98,7 +99,9 @@ window.Pad = (function () {
   });
   document.addEventListener("keyup", function (e) {
     var m = KEYS[e.key];
-    if (m && m.indexOf("dir:") !== 0) emit("up:" + m);
+    if (!m) return;
+    if (m.indexOf("dir:") === 0) emit("dir", null);
+    else emit("up:" + m);
   });
 
   // Stop the page from scrolling, zooming or showing the text magnifier.
