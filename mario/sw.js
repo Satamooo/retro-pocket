@@ -1,6 +1,6 @@
 /* sw.js — keeps Super Mario Bros. on the phone so it plays with no internet.
    Bump VERSION whenever a game file changes, so phones fetch the new copy. */
-var VERSION = "mario-v3";
+var VERSION = "mario-v4";
 var FILES = [
   "./", "index.html", "style.css", "jsnes.min.js", "rom.js", "pad.js", "app.js",
   "manifest.webmanifest", "icon-180.png", "icon-512.png"

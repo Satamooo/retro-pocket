@@ -148,6 +148,11 @@
     hideOverlay();
     tap(C.BUTTON_START);
     menuUntil = Date.now() + 3000;
+    // The ROM needs ~0.6 s of frames to boot; the first START press is eaten by
+    // the boot. Repeat it so one tap on the phone gets title -> menu -> 1 PLAYER.
+    setTimeout(function () { tap(C.BUTTON_START); }, 700);
+    setTimeout(function () { tap(C.BUTTON_START); }, 1400);
+    setTimeout(function () { tap(C.BUTTON_START); }, 2100);
   }
   function pause() {
     if (appMode !== "play") return;
