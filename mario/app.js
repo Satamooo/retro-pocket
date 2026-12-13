@@ -186,6 +186,9 @@
   }
 
   Pad.on("any", ensureAudio);
+  // Belt and braces: any tap anywhere (capture phase) unlocks audio on iOS.
+  document.addEventListener("pointerdown", ensureAudio, true);
+  document.addEventListener("touchstart", ensureAudio, true);
   Pad.on("dir", function (d) { setDir(d); });
   Pad.on("down:a", function () {
     if (appMode !== "play") return;
@@ -232,10 +235,10 @@
     badge("Saving for offline…");
     // ?v= keeps in sync with sw.js VERSION: a changed URL bypasses the phone's
     // HTTP cache, so new builds propagate instead of sticking on the old sw.
-    navigator.serviceWorker.register("sw.js?v=mario-v6").then(function () {
+    navigator.serviceWorker.register("sw.js?v=mario-v7").then(function () {
       return navigator.serviceWorker.ready;
     }).then(function () {
-      badge(standalone ? "✓ Saved — plays offline" : "✓ Saved · Share → Add to Home Screen", true);
+      badge(standalone ? "✓ Saved — plays offline · v7" : "✓ Saved · Add to Home Screen · v7", true);
     }).catch(function () { badge("Offline save not available here"); });
   } else {
     badge("Offline save not available here");
